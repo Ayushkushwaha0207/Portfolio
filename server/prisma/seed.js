@@ -67,26 +67,43 @@ async function seed() {
     }
   }
 
+  const syncedTimelineIds = [];
+
   for (const entry of timelineEntriesData) {
-    const existing = await prisma.timelineEntry.findFirst({
+    const matches = await prisma.timelineEntry.findMany({
       where: {
         role: entry.role,
         organization: entry.organization,
-        dateRange: entry.dateRange,
       },
+      orderBy: { order: 'asc' },
     });
 
-    if (existing) {
-      await prisma.timelineEntry.update({
-        where: { id: existing.id },
+    if (matches.length > 0) {
+      const [primary, ...duplicates] = matches;
+      const updated = await prisma.timelineEntry.update({
+        where: { id: primary.id },
         data: entry,
       });
+      syncedTimelineIds.push(updated.id);
+
+      if (duplicates.length > 0) {
+        await prisma.timelineEntry.deleteMany({
+          where: { id: { in: duplicates.map((item) => item.id) } },
+        });
+      }
     } else {
-      await prisma.timelineEntry.create({
+      const created = await prisma.timelineEntry.create({
         data: entry,
       });
+      syncedTimelineIds.push(created.id);
     }
   }
+
+  await prisma.timelineEntry.deleteMany({
+    where: {
+      id: { notIn: syncedTimelineIds },
+    },
+  });
 
   console.log(
     `[Seed] Done: ${skillDoorsData.length} skill doors, ${projectsData.length} projects, ${timelineEntriesData.length} timeline entries.`

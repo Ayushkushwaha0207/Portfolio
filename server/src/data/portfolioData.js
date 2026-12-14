@@ -75,6 +75,19 @@ export const projectsData = [
 
 export const timelineEntriesData = [
   {
+    dateRange: '2026',
+    yearStart: 2026,
+    yearEnd: '2026',
+    role: 'Hackathon Builder — 2 Hackathons',
+    organization: 'Catalyst Hack & HackFront India',
+    location: 'IIIT Delhi & Web Dev Community',
+    highlights: [
+      'Catalyst Hack — Built and pitched a working solution in the hackathon organized by Catalyst Web Dev Community.',
+      'HackFront India — Competed in the hackathon organized by Where You Elevate, held on-site at IIIT Delhi.',
+    ],
+    order: 1,
+  },
+  {
     dateRange: 'Sep 2025 — Present',
     yearStart: 2025,
     yearEnd: 'Present',
@@ -82,9 +95,10 @@ export const timelineEntriesData = [
     organization: 'GL Bajaj Institute of Technology and Management',
     location: 'Greater Noida, UP',
     highlights: [
-      'Building a strong foundation in computer science and full-stack web development with a focus on real-world projects and career growth.',
+      'First-Year Academic Score: 8.3 CGPA, building a strong foundation in computer science and full-stack web development.',
+      'Active builder outside the classroom through hackathons (Catalyst Hack & HackFront India at IIIT Delhi) and real-world full-stack projects.',
       "Driven by a continuous learning mindset: 'Today I am a learner, tomorrow I'll be a leader.'",
     ],
-    order: 1,
+    order: 2,
   },
 ];

@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
-import { GraduationCap, MapPin, Quote, Sparkles } from 'lucide-react';
+import { GraduationCap, MapPin, Quote, Sparkles, Trophy } from 'lucide-react';
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const CURRENT_YEAR = 2026;
@@ -9,12 +9,33 @@ function formatTwoDigit(num) {
   return String(num).padStart(2, '0');
 }
 
+function extractCgpaLabel(entry) {
+  const match = (entry?.highlights || [])
+    .join(' ')
+    .match(/(\d+(?:\.\d+)?\s*CGPA)/i);
+  return match ? match[1].toUpperCase() : null;
+}
+
+function renderHighlightText(text) {
+  const parts = String(text).split(/(\b\d+(?:\.\d+)?\s*CGPA\b)/gi);
+  if (parts.length === 1) return text;
+
+  return parts.map((part, index) =>
+    /^\d+(?:\.\d+)?\s*CGPA$/i.test(part) ? (
+      <strong key={index} className="font-semibold text-[#A3E635]">
+        {part}
+      </strong>
+    ) : (
+      part
+    )
+  );
+}
+
 function OdometerDigit({ digit, index }) {
   const numericDigit = Number.isFinite(Number(digit)) ? Number(digit) : 0;
 
   return (
     <div className="relative h-16 w-11 overflow-hidden rounded-xl border border-[#242424] bg-[#141414] shadow-inner sm:h-20 sm:w-14">
-      {/* Top & bottom subtle mechanical depth shading */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 z-10 h-3 bg-gradient-to-b from-[#0A0A0A]/80 to-transparent"
@@ -48,6 +69,108 @@ function OdometerDigit({ digit, index }) {
   );
 }
 
+function MilestoneCard({ entry, index, total, isActive, onActivate }) {
+  const cardRef = useRef(null);
+  const isCentered = useInView(cardRef, { amount: 0.65 });
+
+  useEffect(() => {
+    if (isCentered) {
+      onActivate(index);
+    }
+  }, [isCentered, index, onActivate]);
+
+  const cgpaLabel = extractCgpaLabel(entry);
+  const isHackathon = /hackathon/i.test(entry.role || '');
+  const Icon = isHackathon ? Trophy : GraduationCap;
+
+  return (
+    <motion.article
+      ref={cardRef}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{
+        duration: 0.45,
+        delay: index * 0.06,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      onMouseEnter={() => onActivate(index)}
+      onClick={() => onActivate(index)}
+      onFocus={() => onActivate(index)}
+      tabIndex={0}
+      className={`relative cursor-pointer rounded-2xl border bg-[#141414] p-6 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A3E635] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] sm:p-7 ${
+        isActive
+          ? 'border-[rgba(163,230,53,0.45)]'
+          : 'border-[#242424] hover:border-[rgba(163,230,53,0.45)]'
+      }`}
+    >
+      {/* Timeline Node Dot */}
+      <span
+        aria-hidden="true"
+        className={`absolute top-7 -left-[27px] flex h-4 w-4 items-center justify-center rounded-full border-2 bg-[#0A0A0A] transition-colors sm:-left-[31px] ${
+          isActive ? 'border-[#A3E635]' : 'border-[#242424]'
+        }`}
+      >
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${
+            isActive ? 'bg-[#A3E635]' : 'bg-[#A1A1AA]'
+          }`}
+        />
+      </span>
+
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-[#242424] bg-[#0A0A0A] px-3 py-1 font-mono text-xs font-medium text-[#A3E635]">
+            {entry.dateRange}
+          </span>
+          {cgpaLabel && (
+            <span className="rounded-full bg-[#A3E635] px-3 py-1 font-mono text-xs font-bold text-[#0A0A0A]">
+              {cgpaLabel} · 1st Year
+            </span>
+          )}
+        </div>
+
+        <span className="font-mono text-xs text-[#A1A1AA] tabular-nums">
+          {formatTwoDigit(index + 1)} / {formatTwoDigit(total)}
+        </span>
+      </div>
+
+      <div className="mt-4">
+        <h3 className="flex items-center gap-2.5 font-display text-xl font-bold text-[#FAFAFA] sm:text-2xl">
+          <Icon className="h-5 w-5 shrink-0 text-[#A3E635]" />
+          <span>{entry.role}</span>
+        </h3>
+
+        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-[#A1A1AA]">
+          <span className="text-[#FAFAFA]/90">{entry.organization}</span>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1">
+            <MapPin className="h-3.5 w-3.5 text-[#A3E635]" />
+            {entry.location}
+          </span>
+        </p>
+      </div>
+
+      {Array.isArray(entry.highlights) && entry.highlights.length > 0 && (
+        <ul className="mt-5 space-y-3 border-t border-[#242424] pt-5">
+          {entry.highlights.map((highlight, hIdx) => (
+            <li
+              key={hIdx}
+              className="flex items-start gap-3 text-sm leading-relaxed text-[#A1A1AA]"
+            >
+              <span
+                aria-hidden="true"
+                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#A3E635]"
+              />
+              <span>{renderHighlightText(highlight)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </motion.article>
+  );
+}
+
 export default function MyStory({ timeline = [] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveringNextChapter, setHoveringNextChapter] = useState(false);
@@ -75,7 +198,7 @@ export default function MyStory({ timeline = [] }) {
 
   const targetYear = hoveringNextChapter
     ? CURRENT_YEAR
-    : activeEntry?.yearStart || 2025;
+    : activeEntry?.yearStart || 2026;
 
   // Before scrolling into view, hold 1 year prior so the reels visibly roll into targetYear on entry
   const displayedYear = isOdometerInView
@@ -91,7 +214,12 @@ export default function MyStory({ timeline = [] }) {
 
   const activeDateLabel = hoveringNextChapter
     ? `${CURRENT_YEAR} — Next`
-    : activeEntry?.dateRange || 'Sep 2025 — Present';
+    : activeEntry?.dateRange || '2026';
+
+  const handleActivateMilestone = useCallback((index) => {
+    setHoveringNextChapter(false);
+    setActiveIndex(index);
+  }, []);
 
   return (
     <section
@@ -158,7 +286,7 @@ export default function MyStory({ timeline = [] }) {
               </span>
 
               <span className="font-mono text-[11px] text-[#A1A1AA]">
-                Hover milestone to roll
+                Scroll or hover milestone
               </span>
             </div>
 
@@ -235,98 +363,16 @@ export default function MyStory({ timeline = [] }) {
             </motion.article>
 
             {/* Dynamic Milestone Cards */}
-            {safeTimeline.map((entry, index) => {
-              const isActive = !hoveringNextChapter && boundedIndex === index;
-
-              return (
-                <motion.article
-                  key={entry.id || `${entry.role}-${index}`}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  onViewportEnter={() => setActiveIndex(index)}
-                  transition={{
-                    duration: 0.45,
-                    delay: index * 0.06,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  onMouseEnter={() => {
-                    setHoveringNextChapter(false);
-                    setActiveIndex(index);
-                  }}
-                  onClick={() => {
-                    setHoveringNextChapter(false);
-                    setActiveIndex(index);
-                  }}
-                  className={`relative cursor-default rounded-2xl border bg-[#141414] p-6 transition-colors duration-200 sm:p-7 ${
-                    isActive
-                      ? 'border-[rgba(163,230,53,0.45)]'
-                      : 'border-[#242424] hover:border-[rgba(163,230,53,0.45)]'
-                  }`}
-                >
-                  {/* Timeline Node Dot */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-7 -left-[27px] flex h-4 w-4 items-center justify-center rounded-full border-2 bg-[#0A0A0A] transition-colors sm:-left-[31px] ${
-                      isActive ? 'border-[#A3E635]' : 'border-[#242424]'
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        isActive ? 'bg-[#A3E635]' : 'bg-[#A1A1AA]'
-                      }`}
-                    />
-                  </span>
-
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="rounded-full border border-[#242424] bg-[#0A0A0A] px-3 py-1 font-mono text-xs font-medium text-[#A3E635]">
-                      {entry.dateRange}
-                    </span>
-
-                    <span className="font-mono text-xs text-[#A1A1AA]">
-                      {formatTwoDigit(index + 1)} /{' '}
-                      {formatTwoDigit(safeTimeline.length)}
-                    </span>
-                  </div>
-
-                  <div className="mt-4">
-                    <h3 className="flex items-center gap-2.5 font-display text-xl font-bold text-[#FAFAFA] sm:text-2xl">
-                      <GraduationCap className="h-5 w-5 shrink-0 text-[#A3E635]" />
-                      <span>{entry.role}</span>
-                    </h3>
-
-                    <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-[#A1A1AA]">
-                      <span className="text-[#FAFAFA]/90">
-                        {entry.organization}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5 text-[#A3E635]" />
-                        {entry.location}
-                      </span>
-                    </p>
-                  </div>
-
-                  {Array.isArray(entry.highlights) &&
-                    entry.highlights.length > 0 && (
-                      <ul className="mt-5 space-y-3 border-t border-[#242424] pt-5">
-                        {entry.highlights.map((highlight, hIdx) => (
-                          <li
-                            key={hIdx}
-                            className="flex items-start gap-3 text-sm leading-relaxed text-[#A1A1AA]"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#A3E635]"
-                            />
-                            <span>{highlight}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                </motion.article>
-              );
-            })}
+            {safeTimeline.map((entry, index) => (
+              <MilestoneCard
+                key={entry.id || `${entry.role}-${index}`}
+                entry={entry}
+                index={index}
+                total={safeTimeline.length}
+                isActive={!hoveringNextChapter && boundedIndex === index}
+                onActivate={handleActivateMilestone}
+              />
+            ))}
           </div>
         </div>
       </div>

@@ -6,6 +6,7 @@ import {
   Mail,
   MapPin,
   Printer,
+  Trophy,
   X,
 } from 'lucide-react';
 import {
@@ -122,9 +123,14 @@ export default function ResumeModal({ open, onClose }) {
                       <GraduationCap className="resume-print-accent h-4 w-4 text-[#A3E635]" />
                       B.Tech, Computer Science
                     </span>
-                    <span className="resume-print-accent font-mono text-xs text-[#A3E635]">
-                      Sep 2025 — Present
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[#A3E635] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0A0A0A]">
+                        8.3 CGPA (1st Year)
+                      </span>
+                      <span className="resume-print-accent font-mono text-xs text-[#A3E635]">
+                        Sep 2025 — Present
+                      </span>
+                    </div>
                   </div>
                   <p className="resume-print-muted mt-1 text-[#A1A1AA]">
                     GL Bajaj Institute of Technology and Management · Greater
@@ -135,6 +141,47 @@ export default function ResumeModal({ open, onClose }) {
                     full-stack web development with a focus on real-world
                     projects and career growth.
                   </p>
+                </div>
+              </div>
+
+              {/* Achievements & Hackathons */}
+              <div>
+                <h3 className="resume-print-muted font-mono text-xs tracking-widest text-[#A1A1AA] uppercase">
+                  Achievements &amp; Hackathons
+                </h3>
+                <div className="resume-print-card mt-2 rounded-xl border border-[#242424] bg-[#0A0A0A] p-4">
+                  <div className="flex items-center gap-2 font-semibold text-[#FAFAFA]">
+                    <Trophy className="resume-print-accent h-4 w-4 text-[#A3E635]" />
+                    <span>2 Hackathons (2026)</span>
+                  </div>
+                  <ul className="mt-2.5 space-y-2 text-xs leading-relaxed">
+                    <li className="resume-print-muted flex items-start gap-2 text-[#A1A1AA]">
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#A3E635]"
+                      />
+                      <span>
+                        <strong className="font-semibold text-[#FAFAFA]">
+                          Catalyst Hack
+                        </strong>{' '}
+                        (Catalyst Web Dev Community) — Built and pitched a
+                        working solution.
+                      </span>
+                    </li>
+                    <li className="resume-print-muted flex items-start gap-2 text-[#A1A1AA]">
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#A3E635]"
+                      />
+                      <span>
+                        <strong className="font-semibold text-[#FAFAFA]">
+                          HackFront India
+                        </strong>{' '}
+                        (Where You Elevate, IIIT Delhi) — Competed on-site at
+                        IIIT Delhi.
+                      </span>
+                    </li>
+                  </ul>
                 </div>
               </div>
 
