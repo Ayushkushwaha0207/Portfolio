@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SkillDoor {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  number      String
+  title       String
+  subtitle    String
+  description String
+  order       Int
+  projects    Project[]
+
+  @@index([order])
+}
+
+model Project {
+  id            String    @id @default(cuid())
+  title         String
+  summary       String
+  description   String
+  techStack     String[]
+  githubUrl     String
+  liveUrl       String?
+  imageUrl      String?
+  isPlaceholder Boolean   @default(false)
+  featured      Boolean   @default(false)
+  doorId        String
+  door          SkillDoor @relation(fields: [doorId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+
+  @@index([doorId])
+}
+
+model TimelineEntry {
+  id           String   @id @default(cuid())
+  dateRange    String
+  yearStart    Int
+  yearEnd      String
+  role         String
+  organization String
+  location     String
+  highlights   String[]
+  order        Int
+
+  @@index([order])
+}
+
+model ContactMessage {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  companyOrRole String?
+  inquiryType   String
+  message       String
+  createdAt     DateTime @default(now())
+}
