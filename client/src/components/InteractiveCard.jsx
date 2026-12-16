@@ -76,16 +76,6 @@ export default function InteractiveCard() {
     setFlipped((prev) => !prev);
   }
 
-  function handleCardKeyDown(event) {
-    if (event.target !== event.currentTarget) {
-      return;
-    }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      setFlipped((prev) => !prev);
-    }
-  }
-
   async function handleCopyEmail(event) {
     event.stopPropagation();
 
@@ -145,20 +135,11 @@ export default function InteractiveCard() {
           className="w-full"
         >
           <motion.div
-            role="button"
-            tabIndex={0}
-            aria-pressed={flipped}
-            aria-label={
-              flipped
-                ? 'Ayush Kushwaha contact card back side. Press Enter to flip to front.'
-                : 'Ayush Kushwaha business card front side. Press Enter to flip for direct contact links.'
-            }
             onClick={handleCardClick}
-            onKeyDown={handleCardKeyDown}
             animate={{ rotateY: flipped ? 180 : 0 }}
             transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformStyle: 'preserve-3d' }}
-            className="relative h-[375px] w-full cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A3E635] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] sm:h-[360px]"
+            className="relative h-[375px] w-full cursor-pointer rounded-2xl sm:h-[360px]"
           >
             {/* FRONT FACE */}
             <div
